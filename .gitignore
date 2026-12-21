@@ -22,6 +22,7 @@
 !/data/sn_peak_2.txt
 !/data/sn_peak_all.txt
 !/data/sn_info_public.txt
+!/data/example_spectrum.txt
 
 # --- Supernova-level cross-validation (public copy; retrain_groupsplit/ stays private) ---
 !/cross_validation/

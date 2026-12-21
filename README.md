@@ -41,10 +41,40 @@ Run notebooks and scripts from the `code/` folder: they import `deep_learning_WA
 ## Repository layout
 
 ```
-code/               shared modules, pipeline notebooks 01a–05c, hyperparameter search script, verify_final_model.py
-data/               small tables: dates of maximum light, the list of LCO spectra, LCO spectra per class and phase
+code/               classify.py, shared modules, pipeline notebooks 01a–05c, hyperparameter search script, verify_final_model.py
+data/               small tables: dates of maximum light, the list of LCO spectra; an example spectrum
 cross_validation/   5-fold cross-validation split by supernova (scripts, fold assignments, results)
 ```
+
+## Classify your own spectrum
+
+From the `code/` folder:
+
+```bash
+python classify.py ../data/example_spectrum.txt --z 0.01417
+```
+
+```
+../data/example_spectrum.txt  (z = 0.01417)
+  Ia-norm   1.000
+  Ibc       0.000
+  ...
+Most likely: Ia-norm
+```
+
+The input is a text file with two columns, observed wavelength (Å) and flux in any units (lines starting with `#` are ignored; spaces, tabs or commas). You also give the redshift. The model is downloaded from Hugging Face on the first run. In Python:
+
+```python
+from classify import classify
+probabilities = classify(wavelength, flux, z=0.01417)   # {'II': ..., 'Ia-91T': ..., ...}
+```
+
+`classify.py` applies the same preprocessing as the LCO test set (notebooks `03a` and `03b`); run on the raw LCO spectra, it gives the paper's result (369 of 423, with the same prediction for every spectrum).
+
+Things to know:
+- **Phase.** The model was trained and tested on spectra within a few days of maximum light. Spectra far from maximum may be misclassified.
+- **Wavelength coverage.** The model uses 3503–7997 Å in the rest frame. Missing coverage, especially at the blue end, lowers the accuracy: cutting the LCO spectra to 4000–9000 Å (observed) lowers it from 87% to 69%. The script reports the coverage of your spectrum.
+- **Classes.** Ia-norm, Ia-91T, Ia-91bg, Iax, II, Ibc. Other types (e.g. superluminous or interacting supernovae) will still be assigned one of these.
 
 ## Quick start: reproduce the LCO result
 
@@ -124,6 +154,7 @@ All files below are in `code/`.
 | `05a_evaluate_final_model.ipynb` | Released model: LCO and validation confusion matrices, t-SNE of the latent space |
 | `05b_training_loss_curve.ipynb` | Loss curve |
 | `05c_data_distribution_figures.ipynb` | Class and phase distributions of the templates and LCO spectra, zero-filled bins |
+| `classify.py` | Classifies a spectrum from a text file (or from Python) with the released model |
 | `verify_final_model.py` | Re-evaluates the released model from Hugging Face |
 
 The supernova-level cross-validation is in its own folder, [`cross_validation/`](cross_validation/README.md).
@@ -155,6 +186,7 @@ The LCO light curves and spectra come from the LCO Global Supernova Project data
 | LCO test set on the common grid (`lco_dashgrid_preprocessed_8k.csv`) | Hugging Face |
 | Dates of maximum light (`sn_peak.txt`, `sn_peak_2.txt`, `sn_peak_all.txt`) | `data/` |
 | List of LCO spectra with phase and redshift (`sn_info_public.txt`) | `data/` |
+| Example spectrum for `classify.py` (an LCO Type Ia near maximum light) | `data/example_spectrum.txt` |
 | Template spectra with supernova names and fold assignments | `cross_validation/data/` |
 | Loss history of the run shown in the loss figure | `cross_validation/results/` |
 | Training templates on the common grid (`dash_oversampled_lcogrid.csv`, 3503–9638 Å) | Hugging Face. Cut at 8000 Å with `data_manipulation.crop_to_8k`, it is exactly `dash_oversampled_lcogrid_8k.csv`, the training set of the released model |
