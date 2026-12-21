@@ -1,0 +1,63 @@
+# ------------------------------------------------------------------
+# Include-list .gitignore: everything is ignored unless listed below.
+# A new file is private by default; add it here on purpose to publish it.
+# ------------------------------------------------------------------
+/*
+
+# --- Repo files ---
+!/.gitignore
+!/README.md
+!/LICENSE
+!/requirements.txt
+!/pyproject.toml
+!/CITATION.cff
+
+# --- Code: shared modules, pipeline notebooks 01a/01b (clean) and 02-05, 04c, verify_final_model.py ---
+!/code/
+
+# --- Small data tables (only the files listed) ---
+!/data/
+/data/*
+!/data/sn_peak.txt
+!/data/sn_peak_2.txt
+!/data/sn_peak_all.txt
+!/data/sn_info_public.txt
+
+# --- Supernova-level cross-validation (public copy; retrain_groupsplit/ stays private) ---
+!/cross_validation/
+
+# --- Public package (to be created) ---
+!/src/
+!/tests/
+!/examples/
+
+# --- Private, never published (they stay in this folder) ---
+# 01a-01e originals (LCO DB + SSH passwords and server access); 01c-01e are not published at all
+# sn_info.txt (has the server's internal file paths; data/sn_info_public.txt drops that column)
+# README_internal.md, DATA_MANIFEST.md, VERIFICATION.md (internal notes)
+# environment.yml (does not match the tested setup in requirements.txt)
+# figures/, paper/, publication/ (referee drafts, backups), retrain_groupsplit/ (572 MB of runs), _private/
+
+# --- Never commit these, even inside included folders ---
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/
+.env
+*.csv
+*.fits
+*.safetensors
+*.pkl
+*.pt
+*.npy
+*.h5
+
+# --- Files the notebooks and scripts generate when run ---
+/code/figures/
+/code/**/*.pdf
+/code/**/*.png
+/cross_validation/runs/
+
+# --- Exceptions to the rules above (must come last) ---
+!/cross_validation/data/*.csv
+!/cross_validation/results/*.csv
